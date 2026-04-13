@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMLAB DKV</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { 
+            min-height: 100vh; padding: 30px 20px 80px 20px; color: #2d3436; 
+            background: linear-gradient(-45deg, #a18cd1, #fbc2eb, #84fab0, #8fd3f4); 
+            background-size: 400% 400%; animation: gradientBG 15s ease infinite; 
+            position: relative; overflow-x: hidden;
+        }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .bg-3d-icon { position: fixed; font-size: 60px; z-index: -1; opacity: 0.3; animation: float3D 8s infinite ease-in-out alternate; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.2)); }
+        @keyframes float3D { 0% { transform: translateY(0) rotateX(0deg) rotateY(0deg); } 100% { transform: translateY(-30px) rotateX(15deg) rotateY(15deg); } }
+        .icon-1 { top: 10%; left: 10%; } .icon-2 { top: 20%; right: 15%; animation-delay: 2s; } .icon-3 { bottom: 20%; left: 15%; animation-delay: 4s; }
+        .header-title { text-align: center; margin-bottom: 30px; }
+        .header-title h1 { font-size: 38px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; }
+        .header-title h2 { font-size: 18px; font-weight: 700; color: #0984e3; margin-bottom: 10px; }
+        .live-clock { display: inline-block; background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); padding: 10px 25px; border-radius: 50px; font-size: 24px; font-weight: 800; color: #0984e3; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 2px solid #fff; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; max-width: 1200px; margin: 0 auto; }
+        .glass-card { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 20px; padding: 25px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); }
+        .lab-title { font-size: 22px; font-weight: 800; border-bottom: 2px dashed rgba(0,0,0,0.1); padding-bottom: 12px; margin-bottom: 15px; text-align: center; }
+        .schedule-item { padding: 15px; border-radius: 12px; margin-bottom: 15px; border-left: 6px solid; background: #ffffff; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .theme-x { border-left-color: #00b894; } .theme-xi { border-left-color: #0984e3; } .theme-xii { border-left-color: #d63031; } .theme-gabungan { border-left-color: #6c5ce7; }
+        .timer-status { margin-top: 10px; font-size: 13px; font-weight: 700; padding-top: 8px; border-top: 1px solid #eee; display: flex; align-items: center; gap: 5px; }
+        .status-live { color: #d63031; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        footer { position: fixed; bottom: 0; left: 0; width: 100%; padding: 15px; background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(10px); text-align: center; font-weight: 600; font-size: 14px; border-top: 1px solid rgba(255,255,255,0.5); }
+        footer a { color: #2d3436; text-decoration: none; font-weight: 800; }
+        footer a:hover { color: #0984e3; }
+        #loading { text-align: center; margin-top: 50px; font-size: 20px; font-weight: 800; color: #0984e3; }
+    </style>
+</head>
+<body>
+    <div class="bg-3d-icon icon-1">🎨</div><div class="bg-3d-icon icon-2">🎥</div><div class="bg-3d-icon icon-3">💻</div>
+    <div class="header-title">
+        <h1>SIMLAB DKV</h1>
+        <h2>( Sistem Informasi Penggunaan Lab DKV )</h2>
+        <p style="font-weight:600; color:#636e72;">SMKN 9 Garut | <span id="tanggalHariIni"></span></p>
+        <div class="live-clock" id="jamDigital">00:00:00</div>
+    </div>
+    <div id="loading">🚀 Memuat data jadwal...</div>
+    <div class="dashboard-grid" id="dashboardArea" style="display: none;"></div>
+    <footer>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 5px;">
+            <span>2☕26 | </span><a href="https://bit.ly/ALDEVTM" target="_blank">BlackCofee</a>
+        </div>
+    </footer>
+    <script>
+        document.getElementById('tanggalHariIni').innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        const daftarLab = ["Lab 1", "Lab 2 TEFA", "Lab 3", "Lab 4", "Lab 5", "Lab 6"];
+        window.onload = () => { google.script.run.withSuccessHandler(renderDashboard).getJadwalHariIni(); setInterval(updateClock, 1000); };
+        
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('jamDigital').innerText = now.getHours().toString().padStart(2,'0') + ":" + now.getMinutes().toString().padStart(2,'0') + ":" + now.getSeconds().toString().padStart(2,'0') + " WIB";
+            
+            document.querySelectorAll('.schedule-item').forEach(item => {
+                const s = item.getAttribute('data-start'), e = item.getAttribute('data-end'), el = item.querySelector('.timer-status');
+                if(!s || !e) return;
+                
+                const st = new Date(); st.setHours(s.split(':')[0], s.split(':')[1], 0);
+                const et = new Date(); et.setHours(e.split(':')[0], e.split(':')[1], 0);
+                
+                if (now < st) {
+                    let d = Math.floor((st - now) / 1000);
+                    let h = Math.floor(d / 3600);
+                    let m = Math.floor((d % 3600) / 60);
+                    el.innerHTML = `⏳ Mulai dlm: ${h}j ${m}m`;
+                } else if (now <= et) {
+                    let d = Math.floor((et - now) / 1000);
+                    let h = Math.floor(d / 3600);
+                    let m = Math.floor((d % 3600) / 60);
+                    let s_rem = d % 60;
+                    el.innerHTML = `🔴 Sisa: ${h}j ${m}m ${s_rem}s`;
+                    el.className = 'timer-status status-live';
+                } else { 
+                    el.innerHTML = "✅ Selesai"; 
+                    item.style.opacity = '0.5'; 
+                }
+            });
+        }
+
+        function renderDashboard(res) {
+            document.getElementById('loading').style.display = 'none';
+            const area = document.getElementById('dashboardArea'); area.style.display = 'grid';
+            let html = '';
+            daftarLab.forEach(lab => {
+                const itemLab = res.data.filter(j => j.lab.includes(lab));
+                html += `<div class="glass-card"><div class="lab-title">${lab}</div>`;
+                if(itemLab.length > 0) {
+                    itemLab.forEach(j => {
+                        let parts = j.kegiatan.split(" | ");
+                        let tClass = parts[0].includes("XII") ? "theme-xii" : (parts[0].includes("XI") ? "theme-xi" : "theme-x");
+                        html += `<div class="schedule-item ${tClass}" data-start="${j.jamMulai}" data-end="${j.jamSelesai}">
+                            <div style="font-size:12px; font-weight:700; color:#636e72;">${j.jamMulai} - ${j.jamSelesai}</div>
+                            <span style="font-size:17px; font-weight:800; display:block;">${parts[0]}</span>
+                            <div style="font-size:13px; color:#636e72;">${parts.slice(1).join(" | ")}</div>
+                            <div class="timer-status">Menghitung...</div>
+                        </div>`;
+                    });
+                } else html += `<div style="text-align:center; padding:20px; color:#a4b0be; font-style:italic;">Kosong</div>`;
+                html += `</div>`;
+            });
+            area.innerHTML = html;
+            updateClock();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: linear-gradient(-45deg, #f3e7e9, #e3eeff); min-height: 100vh; color: #2d3436; font-family: 'Poppins', sans-serif; padding-bottom: 70px; }
+    .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(15px); border: 1px solid #fff; border-radius: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+    input, select { background: #f8f9fa !important; color: #2d3436 !important; border: 1px solid #dfe6e9 !important; font-weight: 500; }
+    .hidden-field { display: none; }
+    footer { position: fixed; bottom: 0; left: 0; width: 100%; padding: 15px; background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); text-align: center; font-weight: 600; font-size: 14px; border-top: 1px solid #eee; z-index: 50; }
+    footer a { color: #2d3436; text-decoration: none; font-weight: 800; }
+  </style>
+</head>
+<body class="p-4 md:p-8">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex justify-between items-center mb-8 border-b border-gray-300 pb-4">
+      <div class="flex flex-col">
+        <h1 class="text-2xl font-bold text-blue-700">⚙️ SIMLAB DKV</h1>
+        <span class="text-xs font-semibold text-gray-500">( Sistem Informasi Penggunaan Lab DKV )</span>
+      </div>
+      <button onclick="bukaHalamanPublik(this)" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full text-sm font-semibold shadow-md">Lihat Publik</button>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="glass p-6 h-fit" id="formContainer">
+        <h2 id="formTitle" class="text-lg font-bold mb-4 border-b pb-2">Tambah Jadwal Baru</h2>
+        <form id="formAdmin" onsubmit="handleSimpan(event)" class="space-y-4">
+          <input type="hidden" name="id_jadwal" id="id_jadwal">
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-xs font-bold text-gray-500">LAB</label>
+              <select name="id_lab" id="id_lab" class="w-full rounded-lg p-2 text-sm" required>
+                <option value="Lab 1">Lab 1</option><option value="Lab 2 TEFA">Lab 2 TEFA</option><option value="Lab 3">Lab 3</option><option value="Lab 4">Lab 4</option><option value="Lab 5">Lab 5</option><option value="Lab 6">Lab 6</option>
+              </select>
+            </div>
+            <div><label class="text-xs font-bold text-gray-500">KELAS</label>
+              <select name="kelas" id="kelas" class="w-full rounded-lg p-2 text-sm" required>
+                <optgroup label="KELAS X"><option value="Semua X DKV (1-4)">X DKV (Gabungan)</option><option>X DKV 1</option><option>X DKV 2</option><option>X DKV 3</option><option>X DKV 4</option></optgroup>
+                <optgroup label="KELAS XI"><option value="Semua XI DKV (1-4)">XI DKV (Gabungan)</option><option>XI DKV 1</option><option>XI DKV 2</option><option>XI DKV 3</option><option>XI DKV 4</option></optgroup>
+                <optgroup label="KELAS XII"><option value="Semua XII DKV (1-4)">XII DKV (Gabungan)</option><option>XII DKV 1</option><option>XII DKV 2</option><option>XII DKV 3</option><option>XII DKV 4</option></optgroup>
+              </select>
+            </div>
+          </div>
+          <div><label class="text-xs font-bold text-gray-500">WAKTU</label>
+            <input type="date" name="tanggal" id="tanggal" class="w-full rounded-lg p-2 text-sm mb-2" required>
+            <div class="flex gap-2"><input type="time" name="jam_mulai" id="jam_mulai" class="w-1/2 rounded-lg p-2 text-sm" required><input type="time" name="jam_selesai" id="jam_selesai" class="w-1/2 rounded-lg p-2 text-sm" required></div>
+          </div>
+          <div class="border-t pt-4"><label class="text-xs font-bold text-blue-600">TIPE PERUNTUKAN</label>
+            <select name="tipe_peruntukan" id="tipe_peruntukan" onchange="toggleFields()" class="w-full rounded-lg p-2 text-sm" required>
+              <option value="KBM">1. KBM (Kegiatan Belajar Mengajar)</option><option value="Praktikum">2. Praktikum</option><option value="Ujian">3. Ujian</option><option value="Pengganti Ruangan">4. Pengganti Ruangan</option>
+            </select>
+          </div>
+          <div id="group_mapel" class="space-y-3">
+            <input type="text" name="nama_mapel" id="nama_mapel" class="w-full rounded-lg p-2 text-sm" placeholder="Nama Mata Pelajaran"><input type="text" name="nama_guru" id="nama_guru" class="w-full rounded-lg p-2 text-sm" placeholder="Nama Guru Pengajar">
+          </div>
+          <div id="group_ujian" class="space-y-3 hidden-field">
+            <input type="text" name="nama_ujian" id="nama_ujian" class="w-full rounded-lg p-2 text-sm" placeholder="Cth: PTS Ganjil"><input type="text" name="nama_pengawas" id="nama_pengawas" class="w-full rounded-lg p-2 text-sm" placeholder="Guru Pengawas">
+          </div>
+          <div id="group_pengganti" class="space-y-3 hidden-field p-3 bg-blue-50 rounded-lg">
+            <label class="text-xs font-bold">Ruangan Seharusnya:</label>
+            <select name="ruangan_lama" id="ruangan_lama" class="w-full rounded-lg p-2 text-sm"><option>Lab 1</option><option>Lab 2 TEFA</option><option>Lab 3</option><option>Lab 4</option><option>Lab 5</option><option>Lab 6</option></select>
+            <input type="text" name="nama_mapel_pindah" id="nama_mapel_pindah" class="w-full rounded-lg p-2 text-sm" placeholder="Mata Pelajaran"><input type="text" name="nama_guru_pindah" id="nama_guru_pindah" class="w-full rounded-lg p-2 text-sm" placeholder="Nama Guru"><input type="text" name="alasan" id="alasan" class="w-full rounded-lg p-2 text-sm" placeholder="Alasan Pindah">
+          </div>
+          <div class="flex gap-2">
+            <button id="btnSubmit" type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold">Simpan</button>
+            <button id="btnBatal" type="button" onclick="resetForm()" class="hidden-field w-1/3 bg-gray-400 text-white rounded-lg font-bold">Batal</button>
+          </div>
+        </form>
+      </div>
+      <div class="lg:col-span-2 glass p-6 overflow-x-auto">
+        <table class="w-full text-sm text-left"><thead class="border-b"><tr><th class="p-3">Lab</th><th class="p-3">Waktu</th><th class="p-3">Kegiatan</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody id="tabelJadwal"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <footer><div style="display: flex; align-items: center; justify-content: center; gap: 5px;"><span>2☕26 | </span><a href="https://bit.ly/ALDEVTM" target="_blank">BlackCofee</a></div></footer>
+  <script>
+    let globalData = [];
+    function toggleFields() {
+      const tipe = document.getElementById('tipe_peruntukan').value;
+      ['group_mapel','group_ujian','group_pengganti'].forEach(id => document.getElementById(id).classList.add('hidden-field'));
+      if (tipe === "Ujian") document.getElementById('group_ujian').classList.remove('hidden-field');
+      else if (tipe === "Pengganti Ruangan") document.getElementById('group_pengganti').classList.remove('hidden-field');
+      else document.getElementById('group_mapel').classList.remove('hidden-field');
+    }
+    function loadData() {
+      google.script.run.withSuccessHandler(data => {
+        globalData = data; let html = '';
+        data.forEach(j => {
+          let p = j.kegiatan.split(" | ");
+          html += `<tr class="border-b hover:bg-gray-50"><td class="p-3"><b>${j.lab}</b><br><span class="text-[10px] text-blue-600">${j.tanggal}</span></td><td class="p-3 font-mono text-xs">${j.mulai}-${j.selesai}</td><td class="p-3"><b>${p[0]}</b><br><span class="text-xs text-gray-500">${p.slice(1).join(" | ")}</span></td><td class="p-3 text-right"><button onclick="editData('${j.id}')" class="text-yellow-600 font-bold mr-2">Edit</button><button onclick="hapus('${j.id}')" class="text-red-600 font-bold">Hapus</button></td></tr>`;
+        });
+        document.getElementById('tabelJadwal').innerHTML = html;
+      }).getAllJadwal();
+    }
+    function editData(id) {
+      let j = globalData.find(x => x.id === id); if(!j) return;
+      document.getElementById('id_jadwal').value = j.id;
+      document.getElementById('id_lab').value = j.lab;
+      document.getElementById('tanggal').value = j.tanggal;
+      document.getElementById('jam_mulai').value = j.mulai;
+      document.getElementById('jam_selesai').value = j.selesai;
+      document.getElementById('btnBatal').classList.remove('hidden-field');
+      document.getElementById('formTitle').innerText = '✏️ Edit Jadwal';
+      toggleFields();
+    }
+    function resetForm() { document.getElementById('formAdmin').reset(); document.getElementById('id_jadwal').value = ""; document.getElementById('btnBatal').classList.add('hidden-field'); document.getElementById('formTitle').innerText = 'Tambah Jadwal Baru'; toggleFields(); }
+    function handleSimpan(e) {
+      e.preventDefault(); const btn = document.getElementById('btnSubmit'); btn.disabled = true; btn.innerText = 'Memproses...';
+      google.script.run.withSuccessHandler(res => {
+        if(res.status === 'success') { alert(res.pesan); resetForm(); loadData(); } else alert(res.pesan);
+        btn.disabled = false; btn.innerText = 'Simpan';
+      }).simpanJadwal(Object.fromEntries(new FormData(e.target)));
+    }
+    function hapus(id) { if(confirm('Hapus?')) google.script.run.withSuccessHandler(loadData).hapusJadwal(id); }
+    function bukaHalamanPublik() { google.script.run.withSuccessHandler(url => window.open(url, '_blank')).getScriptUrl(); }
+    window.onload = () => { loadData(); toggleFields(); };
+  </script>
+</body>
+</html>
